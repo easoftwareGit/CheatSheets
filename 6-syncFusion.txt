@@ -1,0 +1,68 @@
+1) install syncfusion girds and notifications
+  A) in the terminal, type
+      npm i @syncfusion/ej2-react-grids
+      npm i @syncfusion/react-notifications --save
+2) copy the license key
+  A) go to https://www.syncfusion.com/account/claim-license-key
+    NOTE: you must be logged in to claim a license key
+  B) copy the license key
+3) paste the license key in the file .env.local
+  A) open the file .env.local
+  B) in a new line at the botton of the file, paste the license key in the file
+  C) update the code so the last two lines are:
+      # SYNCFUSION
+      NEXT_PUBLIC_SYNCFUSION_LICENSE_KEY=ABCD1234
+    where ABC1234 is the license key
+  D) save and close the file
+4) create the file src\lib\syncfusion-license.tsx
+  A) add the code:
+      "use client";
+
+      import { registerLicense } from "@syncfusion/ej2-base";
+
+      export function SyncfusionLicense() {
+        if (process.env.NEXT_PUBLIC_SYNCFUSION_LICENSE_KEY) {
+          registerLicense(process.env.NEXT_PUBLIC_SYNCFUSION_LICENSE_KEY);
+        }
+
+        return null;
+      }  
+  B) save and close the file
+5) update the file src\app\layout.tsx with the syncfusion license component
+  A) add the import code at the end of the imports:
+      import { SyncfusionLicense } from "@/lib/syncfusion-license";
+  B) insert the SyncfusionLicense component at the beginning of the body:
+      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+        <SyncfusionLicense />
+        <ReduxProvider>
+          {children}
+        </ReduxProvider>
+      </body>
+  C) save and close the file
+6) update src\app\global.css
+  A) insert the following code at the top of the file:
+      @import '../node_modules/@syncfusion/react-base/styles/material.css';
+      @import '../node_modules/@syncfusion/react-notifications/styles/material.css';
+  B) save and close the file
+7) update src\app\page.tsx:
+  A) at the very top of the code, add the line:
+      "use client";
+  B) import syncFusion message and severity
+      import { Message, Severity } from "@syncfusion/react-notifications";
+  C) insert the message after the closing </Link> tag:
+      <Message severity={Severity.Success}>syncFusion Notification is working!</Message>
+  D) save and close the file
+8) test the app in the browser
+  A) start the database server in debug mode
+    1) in VS Code, left column icons (activity bar), click on Run and Debug
+    2) in the Run and Debug dropdown, select "Next.js: debug server-side"
+    3) click the green |> run button just left of the dropdown 
+      this will start the database server in debug mode
+  B) start the app in the browser
+    1) in VS Code, left column icons (activity bar), click on Run and Debug
+    2) in the Run and Debug dropdown, select "Launch Chrome against localhost"
+    3) click the green |> run button just left of the dropdown 
+      this will start the app in the browser
+  C) Home Page should be displayed, as well as a users link. 
+    Now users link uses bootstrap primary button
+    you should also see a syncFusion Notification is working!

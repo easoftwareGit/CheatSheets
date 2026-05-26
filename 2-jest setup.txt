@@ -1,0 +1,222 @@
+1) install the required packages for testing
+  A) in the terminal, type
+      npm i -D jest@29.7.0 
+      npm i -D jest-environment-jsdom ts-jest
+      npm i -D ts-node
+      npm i -D @testing-library/react 
+      npm i -D @testing-library/jest-dom
+      npm i -D @testing-library/user-event
+    OR
+      npm i -D jest@29.7.0 jest-environment-jsdom ts-jest ts-node
+      npm i -D @testing-library/react @testing-library/jest-dom @testing-library/user-event
+2) add test scripts
+  A) edit package.json
+    1) the "scripts" object should have the following properties
+        "scripts": {
+          "dev": "next dev",
+          "build": "next build",
+          "start": "next start",
+          "lint": "eslint",
+          "test": "jest",
+          "test:watch": "jest --watchAll"
+        }    
+    2) save file
+3) create jest config file
+  A) in the root folder, create "jest.config.ts"
+  B) open the jest.config.ts file and paste this code:
+        import type { Config } from 'jest'
+        import nextJest from 'next/jest.js'
+
+        const createJestConfig = nextJest({
+          dir: './',
+        })
+
+        const config: Config = {
+          testEnvironment: 'jsdom',
+          setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+          moduleNameMapper: {
+            '^@/(.*)$': '<rootDir>/src/$1',
+          },
+          testEnvironmentOptions: {
+            url: 'http://localhost:3000',
+          },
+        }
+
+        export default createJestConfig(config)
+  C) save and close jest.config.ts
+4) create jest setup file
+  A) in the root folder, create "jest.setup.ts"
+  B) open the jest.config.ts file and paste this code:
+        import '@testing-library/jest-dom'
+  C) save and close jest.setup.ts
+5) setup es lint
+  A) in the terminal, type      
+      npm i -D eslint-plugin-testing-library eslint-plugin-jest-dom
+  B) edit .eslint.config.mjs (its in the root folder)
+    1) edit the contents to: 
+          import { defineConfig, globalIgnores } from "eslint/config";
+          import nextVitals from "eslint-config-next/core-web-vitals";
+          import nextTs from "eslint-config-next/typescript";
+          import testingLibrary from "eslint-plugin-testing-library";
+          import jestDom from "eslint-plugin-jest-dom";
+
+          const eslintConfig = defineConfig([
+            ...nextVitals,
+            ...nextTs,
+
+            // Ignore intentionally-unused args/vars that start with "_"
+            {
+              files: ["**/*.{ts,tsx,js,jsx}"],
+              rules: {
+                "@typescript-eslint/no-unused-vars": [
+                  "warn",
+                  {
+                    argsIgnorePattern: "^_",
+                    varsIgnorePattern: "^_",
+                    caughtErrorsIgnorePattern: "^_",
+                  },
+                ],
+              },
+            },
+
+            // Testing rules
+            {
+              files: ["**/__tests__/**/*.{js,ts,tsx}", "**/*.{test,spec}.{js,ts,tsx}"],
+              plugins: {
+                "testing-library": testingLibrary,
+                "jest-dom": jestDom,
+              },
+              rules: {
+                ...testingLibrary.configs.react.rules,
+                ...jestDom.configs.recommended.rules,
+              },
+            },
+
+            // Override default ignores of eslint-config-next.
+            globalIgnores([
+              // Default ignores of eslint-config-next:
+              ".next/**",
+              "out/**",
+              "build/**",
+              "next-env.d.ts",
+            ]),
+          ]);
+
+          export default eslintConfig;
+    2) save and close file
+6) setup launch.json
+  A) in VS Code, left column icons (activity bar), click on Run and Debug
+  B) create a launch.json file. 
+    1) Click on [Run and Debug] button 
+      a) If clicking the [Run and Debug] gives you an error message like: 
+        "You don't have an extention for debugging JSON..."
+      b) Click on "create a launch.json file"
+    2) select Web app (chrome)
+    3) the new launch.json file will be open
+  C) edit launch.json. the full contents are:
+        {
+          // Use IntelliSense to learn about possible attributes.
+          // Hover to view descriptions of existing attributes.
+          // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+          "version": "0.2.0",
+          // added resolveSourceMapLocations section to resolve 
+          // "Could not read sourcemaps for file" errors
+          "resolveSourceMapLocations": [
+            "${workspaceFolder}/**",
+            "!**/node_modules/**"     
+          ],  
+          "configurations": [
+            // 🔹 Launch Chrome against local dev server
+            {
+              "type": "chrome",
+              "request": "launch",
+              "name": "Launch Chrome against localhost",
+              "url": "http://localhost:3000",
+              "webRoot": "${workspaceFolder}",
+              "port": 9876,
+              "userDataDir": "${workspaceFolder}/.vscode/chrome-profile"      
+            },
+            // 🧪 Normal Jest test (fast-running)
+            {
+              "type": "node",
+              "request": "launch",
+              "name": "Jest: current file",      
+              "program": "${workspaceFolder}/node_modules/.bin/jest", 
+              "args": ["${fileBasenameNoExtension}", "--config", "jest.config.ts"],
+              "console": "integratedTerminal",      
+              "windows": {
+                "program": "${workspaceFolder}/node_modules/jest/bin/jest"
+              }
+            },
+            // 🐢 Extended-timeout Jest test (for DB/API testing)
+            {
+              "type": "node",
+              "request": "launch",
+              "name": "Jest: 45s timeout current file",
+              "program": "${workspaceFolder}/node_modules/.bin/jest",
+              "args": [
+                "${fileBasenameNoExtension}",
+                "--config",
+                "jest.config.ts",
+                "--testTimeout=45000" // 45 seconds
+              ],
+              "console": "integratedTerminal",
+              "windows": {
+                "program": "${workspaceFolder}/node_modules/jest/bin/jest"
+              }
+            },
+            // addd next 3 objects for debugging nextjs routes
+            // 🔹 Debug Next.js server-side code (new safe method)
+            {
+              "name": "Next.js: debug server-side",
+              "type": "node",
+              "request": "launch",      
+              "runtimeExecutable": "npm",
+              "runtimeArgs": ["run", "dev"],
+              "env": {
+                "NODE_OPTIONS": "--inspect"
+              },      
+              "console": "integratedTerminal",
+              "skipFiles": ["<node_internals>/**"]      
+            },
+            // 🔹 Attach to already-running Next.js server with --inspect
+            {
+              "name": "Next.js: attach to server",
+              "type": "node",
+              "request": "attach",
+              "port": 9229,
+              "restart": true,
+              "skipFiles": ["<node_internals>/**"]
+            },    
+            // 🔹 Debug client-side React in Chrome
+            {
+              "name": "Next.js: debug client-side",
+              "type": "chrome",
+              "request": "launch",
+              "url": "http://localhost:3000",
+              "webRoot": "${workspaceFolder}"
+            },
+            // 🔹 Full-stack debugging: starts Next.js + attaches Chrome
+            {
+              "name": "Next.js: debug full stack",
+              "type": "node",
+              "request": "launch",
+              "program": "${workspaceFolder}/node_modules/.bin/next",
+              // "runtimeArgs": ["--inspect"],
+              "runtimeArgs": ["dev", "--inspect"],
+              "skipFiles": ["<node_internals>/**"],
+              "serverReadyAction": {
+                "action": "debugWithChrome",
+                "killOnServerStop": true,
+                "pattern": "- Local:.+(https?://.+)",
+                "uriFormat": "%s",
+                "webRoot": "${workspaceFolder}"
+              },
+              "console": "integratedTerminal"
+            }        
+          ],
+        }  
+    2) save and close the file
+7) create test folder
+  A) in the root folder, create a new folder "test"
+  B) test files are created in the test folder

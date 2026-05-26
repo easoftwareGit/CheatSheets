@@ -1,0 +1,32 @@
+1) install bootstrap
+  A) in the terminal, type
+      npm i bootstrap@5.3.8 react-bootstrap@2.10.10
+    current versions are 5.3.8 and 2.10.10
+2) open src\app\layout.tsx
+  A) add inports for bootstrap at the top of the file
+      import 'bootstrap/dist/css/bootstrap.min.css';
+  B) save and close layout.tsx
+3) open src\app\page.tsx
+  A) update the <Link> tag to use bootstrap classes
+      <Link className="btn btn-primary" href='/users'>
+        Users
+      </Link>  
+  B) save and close page.tsx
+4) test the app in the browser.
+  A) start the database server in debug mode
+    1) in VS Code, left column icons (activity bar), click on Run and Debug
+    2) in the Run and Debug dropdown, select "Next.js: debug server-side"
+    3) click the green |> run button just left of the dropdown 
+      this will start the database server in debug mode
+  B) start the app in the browser
+    1) in VS Code, left column icons (activity bar), click on Run and Debug
+    2) in the Run and Debug dropdown, select "Launch Chrome against localhost"
+    3) click the green |> run button just left of the dropdown 
+      this will start the app in the browser
+  C) Home Page should be displayed, as well as a users link. 
+    Now users link uses bootstrap primary button 
+  D) Click on the users link
+    1) the first time the user's page is displayed, you will see
+        Loading... 
+    2) then you will see the list of users.
+    3) the font will be the bootstrap theme

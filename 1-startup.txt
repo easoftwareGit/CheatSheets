@@ -1,0 +1,24 @@
+1) create a parent folder for the next js app
+2) start vs code, and browse to the parent folder
+3) create the next js app
+  A) in the vs code terminal, type
+      npx create-next-app@latest my-next-app
+  B) when propmted for 
+      Would you like to use the recommended Next.js defaults?
+    1) No, customize settings
+    2) TypeScript → Yes
+    3) Which linter would you like to use? Eslint
+    4) Would you like to use React Compiler? No
+    4) Would you like to use Tailwind CSS? No (using bootstrap)
+    5) Would you like your code inside a `src/` directory? Yes
+    6) Would you like to use App Router? (recommended) Yes
+    7) Would you like to customize the import alias (`@/*` by default)? No
+4) in vs code, click file->Close Folder
+5) use window explorer to browse to the parent folder of my-next-app folder
+6) drag the my-next-app folder onto the vs code window
+  A) this will open the my-next-app folder in vs code
+7) install dependencies
+  A) in the vs code terminal, type
+      npm install
+  B) confirm versions. in the terminal, type
+      npm ls next react react-dom typescript
